@@ -303,7 +303,7 @@ main{padding-bottom:104px!important}
 .ckv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
 .ckv small{display:block;font-size:11px;color:var(--mut)}.ckv b{font-size:15.5px}
 .cka{position:absolute;right:14px;top:18px;font-size:26px;color:var(--mut)}
-</style>
+.spl{display:grid;grid-template-columns:1fr auto 1fr auto 1fr auto 1.1fr;align-items:center;gap:8px;margin:6px 0 10px}.spl div{border:1.5px solid #ebe5ef;border-radius:12px;padding:9px 11px}.spl div span{display:block;font-size:11.5px;color:#7d7286}.spl div b{font-size:17px}.spl div.hi{background:#2a1838;border-color:#2a1838}.spl div.hi span{color:#e5d3ea}.spl div.hi b{color:#fff}.spl i{font-style:normal;font-weight:800;color:#c2185b;font-size:15px;white-space:nowrap}</style>
 </head>
 <body>
 <div id="rot"><div><div style="font-size:52px;margin-bottom:10px">📱</div>Vui lòng xoay dọc điện thoại<small>Please rotate your phone to portrait</small></div></div>
@@ -580,7 +580,7 @@ function vRep(){if(st.role==='staff'){st.rview='staff';st.vw=st.me}const rg=rang
   else if(st.rp==='year'){const y=pd(rg.a).getFullYear();for(let i=0;i<12;i++){const x=range('month',y+'-'+pad(i+1)+'-01');B.push([LANG==='en'?MON[i][0]:'T'+(i+1),sum(inRange(x.a,x.b)).total])}}
   if(B.length){const mx=Math.max(1,...B.map(b=>b[1]));h+=`<div class="chart"><h4>${T('revBy',st.rp==='year')}</h4><div class="bars">${B.map(b=>`<div><i style="height:${b[1]/mx*100}%"></i><small>${b[0]}</small></div>`).join('')}</div></div>`}
   if(r.total){const c=r.cash/r.total*100,k=r.card/r.total*100,g=r.gift/r.total*100;h+=`<div class="split"><h4>${T('payMix')}</h4><div class="sbar"><i style="width:${c}%;background:var(--cash)"></i><i style="width:${k}%;background:var(--cardc)"></i><i style="width:${g}%;background:#8e24aa"></i></div><div class="sleg"><span>💵 ${Math.round(c)}%</span><span>💳 ${Math.round(k)}%</span><span>🎁 ${Math.round(g)}%</span></div></div>`}
-  const rows=S.workers.map(w=>({w,x:sum(l.filter(t=>t.wid===w.id))})).filter(o=>o.x.n).sort((a,b)=>b.x.total-a.x.total);
+  const rows=S.workers.map(w=>({w,x:sum(l.filter(t=>t.wid===w.id))})).filter(o=>o.x.n||o.x.total).sort((a,b)=>b.x.total-a.x.total);
   if(rows.length){h+=`<div class="sec">${T('staffPay')}</div><div class="card">`+rows.map(({w,x})=>`<div class="wr"><div class="wh" style="padding:0 0 6px"><i style="background:${w.color}"></i><b>${esc(w.name)}</b><span>${w.pct}% · ${T('nDays',daysOf(l,w.id))}</span><em>${money(x.pay)}</em></div>
   <div class="ws"><div><b>${x.n}</b>${T('custsL')}</div><div><b>${money(x.svc)}</b>${T('svcL')}</div><div><b>${money(x.tip)}</b>${T('tipL')}</div><div><b>${money(x.svc*w.pct/100)}</b>${T('comL')}</div></div></div>`).join('')+
   `<div class="tot"><span>${T('totalStaff')}</span><b>${money(r.pay)}</b></div><div class="tot"><span>${T('shopKeeps')}</span><b style="color:var(--acc)">${money(r.total-r.pay)}</b></div></div>
@@ -739,8 +739,8 @@ async function libs(){if(!window.html2canvas)await loadJS('https://cdnjs.cloudfl
   if(!window.jspdf)await loadJS('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')}
 function pdfHTML(rg,l,r,gs){
   let h=`<div class="pdh brk"><div><div class="pt">${rptTitleX()}</div><h1>${rptLabel(rg)}</h1><p>${fmtDate(rg.a)}${rg.a!==rg.b?' – '+fmtDate(rg.b):''}</p></div><div class="pl">Sổ Tiệm Nail</div></div>
-  <div class="pk p4 brk">${[[T('total'),money(r.total),1],[T('svcL').replace(/^./,c=>c.toUpperCase()),money(r.svc)],[T('tips'),money(r.tip)],[T('custs'),r.n],[T('cashW'),money(r.cash)],[T('cardW'),money(r.card)],[T('giftUsedP'),money(r.gift)],[T('giftSoldP'),money(gs.total)]].map(k=>`<div class="${k[2]?'hi':''}"><span>${k[0]}</span><b>${k[1]}</b></div>`).join('')}</div>`;
-  const rows=S.workers.map(w=>({w,x:sum(l.filter(t=>t.wid===w.id))})).filter(o=>o.x.n).sort((a,b)=>b.x.total-a.x.total);
+  <div class="pk p4 brk">${[[T('total'),money(r.total),1],[T('svcL').replace(/^./,c=>c.toUpperCase()),money(r.svc)],[T('tips'),money(r.tip)],[T('custs'),r.n],[T('cashW'),money(r.cash)],[T('cardW'),money(r.card)],[T('giftUsedP'),money(r.gift)],[T('giftSoldP'),money(gs.total)]].map(k=>`<div class="${k[2]?'hi':''}"><span>${k[0]}</span><b>${k[1]}</b></div>`).join('')}</div>${splitHTML(l,r)}`;
+  const rows=S.workers.map(w=>({w,x:sum(l.filter(t=>t.wid===w.id))})).filter(o=>o.x.n||o.x.total).sort((a,b)=>b.x.total-a.x.total);
   const cap=s=>s.replace(/^./,c=>c.toUpperCase());
   h+=`<h2 class="brk">${T('staffPay')}</h2><div class="tr th brk w7"><span>${T('staff')}</span><span>%</span><span>${T('daysCol')}</span><span>${cap(T('custsL'))}</span><span>${cap(T('svcL'))}</span><span>${cap(T('tipL'))}</span><span>${cap(T('comL'))}</span><span>${cap(T('staffGets','').trim())}</span></div>`+
   rows.map(({w,x})=>`<div class="tr brk w7"><span><i style="background:${w.color}"></i>${esc(w.name)}</span><span>${w.pct}%</span><span>${daysOf(l,w.id)}</span><span>${x.n}</span><span>${money(x.svc)}</span><span>${money(x.tip)}</span><span>${money(x.svc*w.pct/100)}</span><span><b>${money(x.pay)}</b></span></div>`).join('')+
@@ -842,6 +842,16 @@ function reportCanvases(){
   K.forEach((k,i)=>{const x=M+(i%4)*(kw+18),yy=y+Math.floor(i/4)*(kh+18);rrect(x,yy,kw,kh,16,k[2]?'#2a1838':null,k[2]?null:'#ebe5ef');
     text(fit(k[0],kw-40,19),x+20,yy+40,19,400,k[2]?'#e5d3ea':'#7d7286');text(fit(k[1],kw-40,34,700),x+20,yy+84,34,700,k[2]?'#fff':'#1c1424')});
   y+=2*kh+18+44;
+  {const s=splitInfo(l,r);if(l.length){
+    text(T('splitT')+(s.one!=null?' ('+s.pct+')':''),M,y+30,26,700,'#4a1c4f');y+=50;
+    const ops=['× '+s.pct,'+','='];font(24,800);const ow=ops.map(o=>g.measureText(o).width+30),bw=(CW-ow.reduce((a,b)=>a+b,0))/4,bh=104;
+    const bx=[[cap(T('svcL')),money(s.svc)],[T('splitCom'),money(s.com)],[T('tips'),money(s.tip)],[T('splitPay'),money(s.pay),1]];let x=M;
+    bx.forEach((b,i)=>{rrect(x,y,bw,bh,16,b[2]?'#2a1838':null,b[2]?null:'#ebe5ef');text(fit(b[0],bw-36,19),x+18,y+38,19,400,b[2]?'#e5d3ea':'#7d7286');let fz=32;font(fz,700);while(fz>20&&g.measureText(b[1]).width>bw-36){fz-=2;font(fz,700)}text(b[1],x+18,y+80,fz,700,b[2]?'#fff':'#1c1424');x+=bw;
+      if(i<3){text(ops[i],x+ow[i]/2,y+bh/2+9,24,800,'#c2185b','center');x+=ow[i]}});
+    y+=bh+22;rrect(M,y,CW,64,14,'#fdf6f9');
+    text(fit(T('splitShop')+(s.shopPct?' ('+s.shopPct+')':''),CW*.4,22,700),M+20,y+41,22,700);font(22,700);const lw=g.measureText(T('splitShop')+(s.shopPct?' ('+s.shopPct+')':'')).width;
+    text(fit('· '+T('splitNote'),CW*.55-lw,18,400),M+30+Math.min(lw,CW*.4),y+41,18,400,'#7d7286');
+    text(money(s.shop),WD-M-20,y+42,28,700,'#c2185b','right');y+=64+40}}
   const RH=46;
   function table(title,cols,rows){
     if(y+60+RH*2>BOT)newPage();
@@ -857,7 +867,7 @@ function reportCanvases(){
         text(fit(v,cl.w*CW-26-(dot?24:0),20,bold?700:400),x,y+31,20,bold?700:400,'#1c1424',cl.a==='r'?'right':'left')});
       y+=RH;g.fillStyle='#f0eaf2';g.fillRect(M,y-2,CW,2)});
     y+=26}
-  const ws=S.workers.map(w=>({w,x:sum(l.filter(t=>t.wid===w.id))})).filter(o=>o.x.n).sort((a,b)=>b.x.total-a.x.total);
+  const ws=S.workers.map(w=>({w,x:sum(l.filter(t=>t.wid===w.id))})).filter(o=>o.x.n||o.x.total).sort((a,b)=>b.x.total-a.x.total);
   table(T('staffPay'),[{t:T('staff'),w:.18},{t:'%',w:.07,a:'r'},{t:T('daysCol'),w:.1,a:'r'},{t:cap(T('custsL')),w:.09,a:'r'},{t:cap(T('svcL')),w:.14,a:'r'},{t:cap(T('tipL')),w:.12,a:'r'},{t:cap(T('comL')),w:.13,a:'r'},{t:cap(T('staffGets','').trim()),w:.17,a:'r'}],
     ws.map(({w,x})=>({dot:w.color,cells:[w.name,w.pct+'%',daysOf(l,w.id),x.n,money(x.svc),money(x.tip),money(x.svc*w.pct/100),money(x.pay)]})).concat(stfMode()?[]:[{bold:1,bg:'#fdf6f9',cells:[T('totalStaff'),'','',r.n,money(r.svc),money(r.tip),money(r.pay-r.tip),money(r.pay)]}]));
   if(!stfMode()){if(y+60>BOT)newPage();y-=10;text(T('shopKeeps'),M+14,y+30,24,400);text(money(r.total-r.pay),WD-M-14,y+30,26,700,'#c2185b','right');y+=74;}
@@ -900,7 +910,7 @@ function exportPDF(btn){try{const rg=range(st.rp,st.rd);
 // ---- backup: also restore from a file ----
 function openBk(){openS(head(T('backup'))+`<p class="note">${T('bkTxt')}</p>
   <button class="btn pri" onclick="fileBk()">${T('saveBkFile')}</button>
-  <label class="btn sec2" style="cursor:pointer">${T('pickFile')}<input type="file" accept=".json,application/json,text/plain" style="display:none" onchange="readBk(this)"></label>
+  <label class="btn sec2" style="cursor:pointer">${T('pickFile')}<input type="file" style="display:none" onchange="readBk(this)"></label>
   <button class="btn sec2" onclick="copyBk()">${T('copyData')}</button>
   <div class="lab">${T('pasteRestore')}</div><textarea class="field" id="bk" placeholder='{"workers":...}'></textarea>
   <button class="btn sec2" onclick="restore()">${T('restore')}</button>`)}
@@ -1466,6 +1476,27 @@ const _vChecksP=vChecks;vChecks=function(){let h=_vChecksP();if(!visCK().length)
 (function(){const c=document.createElement('style');c.textContent='.ckp{position:absolute;right:34px;top:12px;font-size:13px;font-weight:700;color:var(--acc);background:#c2185b14;border-radius:10px;padding:5px 9px}.ckpick{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 14px;margin-bottom:9px;font:inherit;color:var(--ink)}.ckpick b{display:block;font-size:17px}.ckpick small{color:var(--mut);font-size:13px}.ckpv{text-align:right;font-weight:800;font-size:17px;white-space:nowrap}.ckpv i{display:block;font-style:normal;font-size:12.5px;color:var(--acc);margin-top:3px}';document.head.appendChild(c)})();
 HELP.vi.forEach(h=>{if(h[0].startsWith('🧾'))h[1]+=' Muốn xuất <b>phiếu lương PDF</b> cho một check: bấm <b>📄 PDF</b> trên check đó, hoặc bấm <b>Xuất phiếu lương PDF theo check</b> rồi chọn check.'});
 HELP.en.forEach(h=>{if(h[0].startsWith('🧾'))h[1]+=' To export a <b>pay slip PDF</b> for one check: tap <b>📄 PDF</b> on that check, or tap <b>Export pay slip PDF by check</b> and pick a check.'});
+
+
+// ---------- PDF: phần sau khi chia hoa hồng ----------
+Object.assign(D,{splitT:['Sau khi chia hoa hồng','After commission split'],splitCom:['Hoa hồng thợ','Staff commission'],splitPay:['Thợ nhận','Staff gets'],
+  splitShop:['Phần của tiệm','Salon’s share'],splitEach:['% từng thợ','each tech’s %'],splitNote:['Tiền bo thuộc về thợ 100%.','Tips go 100% to the tech.']});
+function splitInfo(l,r){const ids=[...new Set(l.map(t=>t.wid))],ps=[...new Set(ids.map(i=>W(i).pct))];
+  const com=r.pay-r.tip,one=ps.length===1?ps[0]:null;
+  return{one,pct:one!=null?one+'%':T('splitEach'),svc:r.svc,com,tip:r.tip,pay:r.pay,shop:r.svc-com,shopPct:one!=null?(100-one)+'%':''}}
+function splitHTML(l,r){if(!l.length)return'';const s=splitInfo(l,r);
+  return`<h2 class="brk">${T('splitT')}${s.one!=null?' ('+s.pct+')':''}</h2><div class="spl brk"><div><span>${T('svcL').replace(/^./,c=>c.toUpperCase())}</span><b>${money(s.svc)}</b></div><i>× ${s.pct}</i><div><span>${T('splitCom')}</span><b>${money(s.com)}</b></div><i>+</i><div><span>${T('tips')}</span><b>${money(s.tip)}</b></div><i>=</i><div class="hi"><span>${T('splitPay')}</span><b>${money(s.pay)}</b></div></div>
+  <div class="keep brk"><span>${T('splitShop')}${s.shopPct?' ('+s.shopPct+')':''} <small style="color:#7d7286">· ${T('splitNote')}</small></span><b>${money(s.shop)}</b></div>`}
+
+
+// ---------- khôi phục: luôn hiện số sau khi khôi phục ----------
+Object.assign(D,{restoredN:[(w,t)=>`Đã khôi phục: ${w} thợ, ${t} dòng số`,(w,t)=>`Restored: ${w} staff, ${t} entries`]});
+function restore(){let d;try{d=JSON.parse(String($('#bk').value||'').replace(/^﻿/,'').trim());if(!d||!Array.isArray(d.workers)||!Array.isArray(d.tickets))throw 0}catch(e){toast(T('badData'));return}
+  d.gifts=d.gifts||[];d.checks=d.checks||[];
+  ask(T('restoreQ'),T('restore'),()=>{S=d;S.sample=false;delete S.realBak;if(window.SOLO&&typeof soloFix==='function')soloFix();save();closeS();
+    loginAs(null);const last=S.tickets.reduce((m,t)=>t.date>m?t.date:m,'');
+    if(last&&!S.tickets.some(t=>t.date===st.day)){st.day=last;st.cal=last;st.rd=last}
+    R();scrollTo(0,0);toast(T('restoredN',S.workers.filter(w=>!w.del).length,S.tickets.length))})}
 
 R();showLock();
 </script>
