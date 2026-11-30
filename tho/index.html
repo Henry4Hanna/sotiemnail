@@ -765,12 +765,12 @@ async function exportPDF(btn){if(window.Android){const d=printDoc();Android.prin
     try{await document.fonts.ready}catch(e){}
     const PW=595.28,PH=841.89,M=28,W0=el.offsetWidth,pagePx=Math.floor(W0*(PH-2*M)/PW),H=el.offsetHeight;
     const marks=[...el.querySelectorAll('.brk')].map(n=>n.offsetTop+n.offsetHeight);
-    const cuts=[0];let cur=0;while(H-cur>pagePx){const ok=marks.filter(m=>m>cur&&m<=cur+pagePx);const b=ok.length?Math.max(...ok):cur+pagePx;cuts.push(b);cur=b}cuts.push(H);
+    const cuts=[0];let cur=0;while(H-cur>pagePx&&st.rp!=='check'){const ok=marks.filter(m=>m>cur&&m<=cur+pagePx);const b=ok.length?Math.max(...ok):cur+pagePx;cuts.push(b);cur=b}cuts.push(H);
     const SC=2,cv=await html2canvas(el,{scale:SC,backgroundColor:'#ffffff',logging:false,scrollX:0,scrollY:0});el.remove();$('#busy').classList.remove('on');
     const pdf=new window.jspdf.jsPDF({unit:'pt',format:'a4'});
     for(let i=0;i<cuts.length-1;i++){const y=cuts[i]*SC,hh=Math.min((cuts[i+1]-cuts[i])*SC,cv.height-y);if(hh<=0)continue;
       const c=document.createElement('canvas');c.width=cv.width;c.height=hh;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,hh);g.drawImage(cv,0,y,cv.width,hh,0,0,cv.width,hh);
-      if(i)pdf.addPage();pdf.addImage(c.toDataURL('image/jpeg',.92),'JPEG',0,M,PW,hh*PW/cv.width);
+      if(i)pdf.addPage();{const ih=hh*PW/cv.width,fs=Math.min(1,(PH-2*M)/ih);pdf.addImage(c.toDataURL('image/jpeg',.92),'JPEG',(PW-PW*fs)/2,M,PW*fs,ih*fs)}
       pdf.setFontSize(8);pdf.setTextColor(150);pdf.text((i+1)+' / '+(cuts.length-1),PW-40,PH-14)}
     await saveFile((LANG==='en'?'Report-':'Bao-cao-')+rptFileTag(rg)+'.pdf',pdf.output('blob'),T('pdfDone'))}
   catch(e){$('#busy').classList.remove('on');toast(T('pdfFail'));document.querySelectorAll('.pdf').forEach(n=>n.remove())}
@@ -783,7 +783,7 @@ function appPause(){hiddenAt=Date.now()}
 function appResume(){if(hiddenAt&&Date.now()-hiddenAt>60000&&getPin()&&!$('#lock').classList.contains('on'))showLock('enter')}
 function printDoc(){const rg=range(st.rp,st.rd),l=rptL(rg),r=sum(l),gs=gsum(stfMode()?[]:giftsIn(rg.a,rg.b));
   return{name:(LANG==='en'?'Report-':'Bao-cao-')+rptFileTag(rg),html:`<!DOCTYPE html><html lang="${LANG}"><head><meta charset="utf-8"><style>${document.querySelector('style').textContent}
-html,body{background:#fff!important;padding:0!important;margin:0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+html,body{background:#fff!important;padding:0!important;margin:0}${oneZoom()}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .pdf{position:static!important;width:auto!important;padding:0!important}.brk{break-inside:avoid;page-break-inside:avoid}@page{size:A4;margin:12mm}</style></head><body><div class="pdf">${pdfHTML(rg,l,r,gs)}</div></body></html>`}}
 
 // ---------- passcode ----------
@@ -825,7 +825,7 @@ function saveFile(name,data,okMsg){shareBlob(new Blob([data],{type:name.endsWith
 // ---- report drawn on canvas (works offline, keeps Vietnamese text) ----
 function reportCanvases(){
   const rg=range(st.rp,st.rd),l=rptL(rg),r=sum(l),gl=stfMode()?[]:giftsIn(rg.a,rg.b),gs=gsum(gl);
-  const WD=1240,H=1754,M=72,CW=WD-2*M,BOT=H-M-46,F='-apple-system,"Helvetica Neue",Roboto,"Segoe UI",Arial,sans-serif';
+  const ONE=st.rp==='check',WD=1240,H=ONE?7000:1754,M=72,CW=WD-2*M,BOT=H-M-46,F='-apple-system,"Helvetica Neue",Roboto,"Segoe UI",Arial,sans-serif';
   const cap=s=>s.replace(/^./,c=>c.toUpperCase());
   const pages=[];let c,g,y;
   const newPage=()=>{c=document.createElement('canvas');c.width=WD;c.height=H;g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,WD,H);y=M;pages.push(c)};
@@ -889,8 +889,11 @@ function reportCanvases(){
   if(gl.length)table(`${T('giftSoldP')} (${gl.length}) · ${money(gs.total)}`,[{t:T('code'),w:.16},{t:T('date'),w:.16},{t:T('buyer'),w:.22},{t:T('giftAmt'),w:.14,a:'r'},{t:T('paidBy'),w:.16},{t:T('balance'),w:.16,a:'r'}],
     gl.map(gc=>({cells:[gc.code,fmtDate(gc.date),gc.buyer,money(gc.amount),gc.pay==='cash'?T('cashW'):T('cardW'),money(Math.max(0,gBal(gc)))]})));
   const ex=T('exported',fmtDate(today()),nowHM());
-  pages.forEach((pc,i)=>{g=pc.getContext('2d');{const gr=g.createLinearGradient(M,0,M+CW,0);gr.addColorStop(0,'#e91e63');gr.addColorStop(1,'#4a1c4f');g.fillStyle=gr;g.fillRect(M,H-M-22,CW,4)}
-    text(ex,M,H-M+8,16,400,'#9a90a2');text(`Sổ Thợ Nail · ${T('by')} Ryan Nguyen   ·   ${i+1}/${pages.length}`,WD-M,H-M+8,16,400,'#9a90a2','right')});
+  const FY=ONE?y+40:H-M;
+  pages.forEach((pc,i)=>{g=pc.getContext('2d');{const gr=g.createLinearGradient(M,0,M+CW,0);gr.addColorStop(0,'#e91e63');gr.addColorStop(1,'#4a1c4f');g.fillStyle=gr;g.fillRect(M,FY-22,CW,4)}
+    text(ex,M,FY+8,16,400,'#9a90a2');text(`Sổ Thợ Nail · ${T('by')} Ryan Nguyen   ·   ${i+1}/${pages.length}`,WD-M,FY+8,16,400,'#9a90a2','right')});
+  if(ONE){const used=FY+M,o=document.createElement('canvas');o.width=WD;o.height=1754;const og=o.getContext('2d');og.fillStyle='#fff';og.fillRect(0,0,WD,1754);
+    const sc=Math.min(1,1754/used),dw=WD*sc;og.drawImage(pages[0],0,0,WD,used,(WD-dw)/2,0,dw,used*sc);return[o]}
   return pages}
 
 function pdfFromCanvases(cs){const enc=new TextEncoder(),chunks=[],off=[];let len=0;
@@ -1473,7 +1476,7 @@ HELP.en[8][1]+=' The owner can let a staff member make checks: tap their name �
 // ---------- Xuất phiếu lương PDF theo check ----------
 Object.assign(D,{ckPdf:['📄 Xuất phiếu lương PDF theo check','📄 Export pay slip PDF by check'],ckPick:['Chọn check để xuất PDF','Pick a check to export as PDF'],ckNone:['Chưa có check nào.','No checks yet.']});
 const _rftP=rptFileTag;rptFileTag=function(rg){const t=_rftP(rg),c=st.rp==='check'&&curCheck();return c?'Check-'+c.no+'-'+t:t};
-function ckPDF(id){closeS();st.rp='check';st.ck=id;R();scrollTo(0,0);setTimeout(()=>{const b=document.querySelector('#main .btn.pdfb');if(b)exportPDF(b)},80)}
+function ckPDF(id){closeS();st.tab='rep';st.rp='check';st.ck=id;R();scrollTo(0,0);setTimeout(()=>{const b=document.querySelector('#main .btn.pdfb');if(b)exportPDF(b)},80)}
 function openCkPick(){const l=[...visCK()].sort((a,b)=>b.no-a.no);
   openS(head(T('ckPick'))+(l.length?l.map(c=>{const x=sum(inRange(c.a,c.b));
     return`<button class="ckpick" onclick="ckPDF('${c.id}')"><span><b>${ckLabel(c)}</b><small>${ckRange(c)} · ${T('ckDays',daysBetween(c.a,c.b))}</small></span><span class="ckpv">${money(st.role==='staff'?x.pay:x.total)}<i>📄 PDF</i></span></button>`}).join(''):`<div class="empty">${T('ckNone')}</div>`))}
@@ -1505,6 +1508,8 @@ function restore(){let d;try{d=JSON.parse(String($('#bk').value||'').replace(/^�
     if(last&&!S.tickets.some(t=>t.date===st.day)){st.day=last;st.cal=last;st.rd=last}
     R();scrollTo(0,0);toast(T('restoredN',S.workers.filter(w=>!w.del).length,S.tickets.length))})}
 
+function oneZoom(){if(st.rp!=='check')return'';try{const rg=range(st.rp,st.rd),l=rptL(rg),el=document.createElement('div');el.className='pdf';el.style.width='718px';el.style.padding='0';el.innerHTML=pdfHTML(rg,l,sum(l),gsum([]));document.body.appendChild(el);const h=el.offsetHeight;el.remove();
+  const z=Math.min(1,(718*(841.89-2*34)/(595.28-2*34))/h);return z<1?`.pdf{zoom:${z.toFixed(3)}}.brk{break-inside:auto!important;page-break-inside:auto!important}`:''}catch(e){return''}}
 
 // ================= SỔ THỢ NAIL — personal app for one nail tech =================
 window.SOLO=true;document.body.classList.add('solo');
